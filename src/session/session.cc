@@ -359,6 +359,13 @@ bool HasExplicitPostalCodeToken(absl::string_view key) {
   return false;
 }
 
+bool IsLivePostalCodeComposition(const config::Config& config,
+                                 absl::string_view composition) {
+  return config.use_live_conversion() && config.use_zip_code_conversion() &&
+         (composition.size() == 7 || composition.size() == 8) &&
+         HasExplicitPostalCodeToken(composition);
+}
+
 // A CANDIDATE_ONLY English surface is an explicit choice, even if an
 // asynchronous Zenz reply or automatically reused Zenz feedback proposes it.
 // Unlike the former guard, this does not prevent Japanese live conversion.
@@ -3516,6 +3523,19 @@ bool Session::SendKeyConversionState(commands::Command* command) {
       live_conversion_from_composition_ = false;
       manual_zenz_commit_on_next_input_ = false;
       context_->mutable_converter()->SetCandidateListVisible(true);
+    }
+
+    // The live preedit already shows the first candidate; focus it rather
+    // than skipping to the second one.
+    if (live_keymap_active && !specialized_override &&
+        key_command == keymap::ConversionState::CONVERT_NEXT &&
+        command_sequence.size() == 1 && IsPureSpaceKey(input_key) &&
+        !IsLivePostalCodeComposition(
+            context_->GetConfig(),
+            context_->composer().GetQueryForConversion())) {
+      command->mutable_output()->set_consumed(true);
+      Output(command);
+      return true;
     }
   }
 
@@ -10714,10 +10734,7 @@ bool Session::Convert(commands::Command* command) {
       context_->state() == ImeContext::COMPOSITION &&
       ((context_->GetConfig().show_candidate_window_on_initial_conversion() &&
         !context_->GetConfig().use_live_conversion()) ||
-       (context_->GetConfig().use_live_conversion() &&
-        context_->GetConfig().use_zip_code_conversion() &&
-        (composition.size() == 7 || composition.size() == 8) &&
-        HasExplicitPostalCodeToken(composition)));
+       IsLivePostalCodeComposition(context_->GetConfig(), composition));
 
   // TODO(komatsu): Make a function like ConvertOrSpace.
   // Handle a space key on the ASCII composition mode.
