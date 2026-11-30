@@ -359,6 +359,13 @@ bool HasExplicitPostalCodeToken(absl::string_view key) {
   return false;
 }
 
+bool IsLivePostalCodeComposition(const config::Config& config,
+                                 absl::string_view composition) {
+  return config.use_live_conversion() && config.use_zip_code_conversion() &&
+         (composition.size() == 7 || composition.size() == 8) &&
+         HasExplicitPostalCodeToken(composition);
+}
+
 // A CANDIDATE_ONLY English surface is an explicit choice, even if an
 // asynchronous Zenz reply or automatically reused Zenz feedback proposes it.
 // Unlike the former guard, this does not prevent Japanese live conversion.
@@ -10714,10 +10721,7 @@ bool Session::Convert(commands::Command* command) {
       context_->state() == ImeContext::COMPOSITION &&
       ((context_->GetConfig().show_candidate_window_on_initial_conversion() &&
         !context_->GetConfig().use_live_conversion()) ||
-       (context_->GetConfig().use_live_conversion() &&
-        context_->GetConfig().use_zip_code_conversion() &&
-        (composition.size() == 7 || composition.size() == 8) &&
-        HasExplicitPostalCodeToken(composition)));
+       IsLivePostalCodeComposition(context_->GetConfig(), composition));
 
   // TODO(komatsu): Make a function like ConvertOrSpace.
   // Handle a space key on the ASCII composition mode.
