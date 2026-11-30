@@ -6584,7 +6584,7 @@ TEST_F(SessionTest, LiveConversionAttachesPassiveSuggestionCandidateWindow) {
   EXPECT_TRUE(SendSpecialKey(commands::KeyEvent::SPACE, &session, &command));
   EXPECT_FALSE(session_peer.live_conversion_active_());
   EXPECT_FALSE(command.output().live_conversion());
-  EXPECT_PREEDIT("阿", command);
+  EXPECT_PREEDIT("亜", command);
 }
 
 TEST_F(SessionTest,
@@ -8138,7 +8138,7 @@ TEST_F(SessionTest,
   EXPECT_PREEDIT("フルサイズ", command);
 }
 
-TEST_F(SessionTest, SpaceDuringLiveConversionKeepsNormalCandidateNavigation) {
+TEST_F(SessionTest, FirstSpaceDuringLiveConversionSelectsDisplayedCandidate) {
   MockEngine engine;
   std::shared_ptr<MockConverter> converter = CreateEngineConverterMock(&engine);
 
@@ -8184,6 +8184,14 @@ TEST_F(SessionTest, SpaceDuringLiveConversionKeepsNormalCandidateNavigation) {
   EXPECT_FALSE(session_peer.live_conversion_active_());
   EXPECT_FALSE(command.output().live_conversion());
   ASSERT_TRUE(command.output().has_candidate_window());
+  ASSERT_TRUE(command.output().candidate_window().has_focused_index());
+  EXPECT_EQ(command.output().candidate_window().focused_index(), 0);
+  EXPECT_PREEDIT("亜", command);
+
+  command.Clear();
+  EXPECT_TRUE(SendSpecialKey(commands::KeyEvent::SPACE, &session, &command));
+  ASSERT_TRUE(command.output().has_candidate_window());
+  EXPECT_EQ(command.output().candidate_window().focused_index(), 1);
   EXPECT_PREEDIT("阿", command);
 }
 

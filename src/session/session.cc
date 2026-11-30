@@ -3524,6 +3524,19 @@ bool Session::SendKeyConversionState(commands::Command* command) {
       manual_zenz_commit_on_next_input_ = false;
       context_->mutable_converter()->SetCandidateListVisible(true);
     }
+
+    // The live preedit already shows the first candidate; focus it rather
+    // than skipping to the second one.
+    if (live_keymap_active && !specialized_override &&
+        key_command == keymap::ConversionState::CONVERT_NEXT &&
+        command_sequence.size() == 1 && IsPureSpaceKey(input_key) &&
+        !IsLivePostalCodeComposition(
+            context_->GetConfig(),
+            context_->composer().GetQueryForConversion())) {
+      command->mutable_output()->set_consumed(true);
+      Output(command);
+      return true;
+    }
   }
 
   return ExecuteCommandSequence(command_sequence, command);
