@@ -473,15 +473,18 @@ mozc_cc_test(
         "//converter:converter_mock",
         "//converter:segments",
         "//data_manager/testing:mock_data_manager",
+        "//dictionary:dictionary_interface",
         "//dictionary:pos_matcher",
         "//engine",
         "//engine:engine_converter",
         "//engine:engine_factory",
         "//engine:engine_mock",
         "//engine:mock_data_engine_factory",
+        "//engine:modules",
         "//protocol:candidate_window_cc_proto",
         "//protocol:commands_cc_proto",
         "//protocol:config_cc_proto",
+        "//protocol:user_dictionary_storage_cc_proto",
         "//request:conversion_request",
         "//request:request_test_util",
         "//rewriter:transliteration_rewriter",
@@ -657,10 +660,34 @@ mozc_cc_test(
         "@com_google_absl//absl/status:statusor",
         "@com_google_absl//absl/strings:string_view",
         "@com_google_absl//absl/time",
-    ] + mozc_select_enable_supplemental_model([
+    ] + mozc_select(
+        macos = [
+            ":macos_dictionary_cost_service",
+            "//ipc:macos_dictionary_cost_socket",
+        ],
+    ) + mozc_select_enable_supplemental_model([
         "//supplemental_model:supplemental_model_factory",
         "//supplemental_model:supplemental_model_registration",
     ]),
+)
+
+mozc_cc_library(
+    name = "macos_dictionary_cost_service",
+    srcs = ["macos_dictionary_cost_service.cc"],
+    hdrs = ["macos_dictionary_cost_service.h"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//ipc:macos_dictionary_cost_socket"],
+)
+
+mozc_cc_test(
+    name = "macos_dictionary_cost_service_test",
+    size = "small",
+    srcs = ["macos_dictionary_cost_service_test.cc"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = [
+        ":macos_dictionary_cost_service",
+        "//ipc:macos_dictionary_cost_socket",
+    ],
 )
 
 mozc_cc_library(
@@ -682,7 +709,14 @@ mozc_cc_library(
         "@com_google_absl//absl/log",
         "@com_google_absl//absl/strings",
         "@com_google_absl//absl/time",
-    ],
+    ] + mozc_select(
+        macos = [
+            ":macos_dictionary_cost_service",
+            "//base:const",
+            "//base:system_util",
+            "//ipc:macos_dictionary_cost_socket",
+        ],
+    ),
 )
 
 mozc_cc_binary(
