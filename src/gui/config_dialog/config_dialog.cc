@@ -30,6 +30,10 @@
 // Qt component of configure dialog for Mozc
 #include "gui/config_dialog/config_dialog.h"
 
+#if defined(_WIN32) || defined(__APPLE__)
+#include "gui/config_dialog/typing_sound_settings.h"
+#endif  // _WIN32 || __APPLE__
+
 #include <QAbstractItemView>
 #include <QAction>
 #include <QInputDialog>
@@ -690,6 +694,12 @@ ConfigDialog::ConfigDialog()
                    this, &ConfigDialog::SelectRomanPreset);
   editKeymapButton->setText(tr("Edit..."));
   editRomanTableButton->setText(tr("Edit..."));
+  editLogicalLayoutButton->setText(tr("Edit..."));
+  QObject::connect(logicalLayoutPresetComboBox,
+                   QOverload<int>::of(&QComboBox::currentIndexChanged),
+                   this, &ConfigDialog::SelectLogicalLayoutPreset);
+  QObject::connect(editLogicalLayoutButton, &QPushButton::clicked, this,
+                   &ConfigDialog::EditLogicalLayout);
   QObject::connect(inputModeComboBox, SIGNAL(currentIndexChanged(int)), this,
                    SLOT(SelectInputModeSetting(int)));
   QObject::connect(dimPendingRomanInputCheckBox, SIGNAL(toggled(bool)),
@@ -835,6 +845,18 @@ ConfigDialog::ConfigDialog()
 #else   // _WIN32
   IMEHotKeyDisabledCheckBox->setVisible(false);
 #endif  // _WIN32
+
+#if defined(_WIN32) || defined(__APPLE__)
+  auto typing_sound = AddTypingSoundControls(inputSupportContentLayout,
+      inputSupportScrollAreaWidgetContents, [this] { EnableApplyButton(); });
+  typing_sound_reset_ = std::move(typing_sound.reset);
+  typing_sound_modified_ = std::move(typing_sound.modified);
+  typing_sound_apply_ = std::move(typing_sound.apply);
+  typing_sound_discard_ = std::move(typing_sound.discard);
+  connect(this, &QDialog::rejected, this, [this] {
+    if (typing_sound_discard_) typing_sound_discard_();
+  });
+#endif  // _WIN32 || __APPLE__
 
   // QScrollArea does not automatically propagate child minimumSizeHint().
   // Recalculate the two tab widths after translations and platform filtering.
@@ -1216,6 +1238,14 @@ bool ConfigDialog::Update() {
 #endif  // __APPLE__
 
   RecordCurrentStateAsApplied();
+#if defined(_WIN32) || defined(__APPLE__)
+  // Conversion config has committed. A failed sound save must stay retryable;
+  // do not close the dialog or mark its draft applied.
+  if (typing_sound_apply_ && !typing_sound_apply_()) {
+    EnableApplyButton();
+    return false;
+  }
+#endif  // _WIN32 || __APPLE__
   EnableApplyButton();
 
   return true;
@@ -6257,6 +6287,7 @@ void ConfigDialog::ConvertFromProto(const config::Config &config) {
   custom_roman_table_ = config.custom_roman_table();
   roman_table_preset_id_ = config.roman_table_preset_id();
   RefreshRomanPresetUi();
+  RefreshLogicalLayoutUi();
 
   // tab2
   SET_COMBOBOX(historyLearningLevelComboBox, HistoryLearningLevel,
@@ -8009,6 +8040,9 @@ void ConfigDialog::clicked(QAbstractButton *button) {
       Update();
       break;
     case QDialogButtonBox::RejectRole:
+#if defined(_WIN32) || defined(__APPLE__)
+      if (typing_sound_discard_) typing_sound_discard_();
+#endif  // _WIN32 || __APPLE__
       QWidget::close();
       break;
     default:
@@ -8188,7 +8222,7 @@ Mozkey の英字表記辞書にインポートできる TSV ファイルを作�
 UTF-8 TSV、先頭行は次の4列を実際のタブで区切ってください。
 input	preferred	mode	enabled
 - input: 小文字 ASCII 英字 a-z、2～64文字。重複禁止。
-- preferred: 空白を含まない印字可能 ASCII、1～128文字。
+- preferred: 印字可能 ASCII、1～128文字。内部の半角スペースは可、前後の空白・タブ・改行は不可。
 - mode: auto または candidate。迷えば candidate。
 - enabled: true または false。
 - 入力と表記は正式な綴りを確認し、捏造しない。
@@ -8197,6 +8231,7 @@ input	preferred	mode	enabled
 例（別々の行です）:
 github	GitHub	auto	true
 ios	iOS	candidate	true
+visualstudio	Visual Studio	candidate	true
 対象分野: 【普段よく使う分野に書き換える。例：医学、統計、ソフトウェア開発】
 必要な語だけを30～100語程度。数合わせで増やさない。
 日本語のローマ字入力との衝突が大きい語は登録せず、迷う語は candidate にする。
@@ -8403,7 +8438,7 @@ bool ReadEnglishExceptionRows(QTableWidget* table,
     }
     EnglishEntry rule;
     rule.set_input(input->text().trimmed().toStdString());
-    rule.set_preferred(preferred->text().trimmed().toStdString());
+    rule.set_preferred(preferred->text().toStdString());
     rule.set_behavior(mode->currentIndex() == 1
                           ? EnglishEntry::CANDIDATE_ONLY
                           : EnglishEntry::AUTO_ASCII);
@@ -8414,7 +8449,7 @@ bool ReadEnglishExceptionRows(QTableWidget* table,
     }
     if (!EnglishRules::IsValidEntry(rule)) {
       *error = QString::fromUtf8(
-          "行%1が無効です。入力は小文字a-zの2～64文字、表記は空白を含まないASCIIの1～128文字です。")
+          "行%1が無効です。入力は小文字a-zの2～64文字、表記は印字可能ASCIIの1～128文字です。表記の内部の半角スペースは使用できますが、前後の空白・タブ・改行は使用できません。")
                    .arg(row + 1);
       return false;
     }
@@ -9138,6 +9173,8 @@ void ConfigDialog::SelectInputModeSetting(int index) {
   const bool roman_input = (index == 0 || index == 2);
   editRomanTableButton->setEnabled(roman_input);
   romanTablePresetComboBox->setEnabled(roman_input);
+  logicalLayoutPresetComboBox->setEnabled(roman_input);
+  editLogicalLayoutButton->setEnabled(roman_input);
   dimPendingRomanInputCheckBox->setEnabled(roman_input);
 
   const bool dimness_enabled =
@@ -9277,7 +9314,7 @@ void ConfigDialog::SelectSuggestionSetting(int state) {
 }
 
 void ConfigDialog::ResetToDefaults() {
-  const QString message =
+  QString message =
       tr("When you reset %1 settings, any changes "
          "you've made will be reverted to the default settings. "
          "Do you want to reset settings? "
@@ -9286,6 +9323,11 @@ void ConfigDialog::ResetToDefaults() {
          " - Input history\n"
          " - Administrator settings")
           .arg(GuiUtil::ProductName());
+#if defined(_WIN32) || defined(__APPLE__)
+  message += QLocale().language() == QLocale::Japanese
+      ? QString::fromUtf8("\n\n打鍵音の設定も初期値に戻ります。登録音源は保持されます。")
+      : QStringLiteral("\n\nTyping sound settings will also reset. Registered sounds are kept.");
+#endif  // _WIN32 || __APPLE__
   if (QMessageBox::Ok ==
       QMessageBox::question(this, windowTitle(), message,
                             QMessageBox::Ok | QMessageBox::Cancel,
@@ -9300,6 +9342,9 @@ void ConfigDialog::ResetToDefaults() {
     }
     ConvertFromProto(defaults);
     UpdateDependentControls();
+#if defined(_WIN32) || defined(__APPLE__)
+    if (typing_sound_reset_) typing_sound_reset_();
+#endif  // _WIN32 || __APPLE__
     suppress_apply_button_update_ = was_suppressed;
     EnableApplyButton();
   }
@@ -9445,6 +9490,9 @@ void ConfigDialog::RecordCurrentStateAsApplied() {
 }
 
 bool ConfigDialog::IsModified() const {
+#if defined(_WIN32) || defined(__APPLE__)
+  if (typing_sound_modified_ && typing_sound_modified_()) return true;
+#endif  // _WIN32 || __APPLE__
   config::Config current_config;
   ConvertToProto(&current_config);
 

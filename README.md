@@ -40,9 +40,11 @@ upstream Mozc との追従性および既存インストールとの互換性を
 - **縦書きに対応した入力 UI（Windows / macOS）：** 候補・サジェスト・用例・ルビを縦書きに合わせて配置し、対応するキー設定では候補や文節の移動方向も調整します。
 - **変換状態インジケータ（Windows / macOS）：** 未確定文字の近くで「入力中・Mozc・Zenz処理中・Zenz適用済み」を表示し、配色・形状・位置を調整できます。
 - **幅広い外観カスタマイズ：** 候補・サジェスト・ルビの配色（ライト／ダーク／自動／カスタム）、サイズ、角丸、透明度、影を個別に設定。Windows ではフォント・文字の太さ・未確定文字の色や下線、IME インジケータも調整できます。
+- **カスタマイズできる打鍵音（Windows / macOS）：** IME ON 時の入力に、30 種類の標準音源と最大 8 種類のユーザー音源を利用できます。プリセットの試聴、音量調整、ON / OFF に対応します。
 - **英字表記辞書（IME 切り替え不要）：** 日本語入力（ひらがなモード）のまま、`GitHub` や `ChatGPT` などの英字表記を入力・選択できます。別の IME や半角英数モードへの手動切り替えは不要です。登録語ごとに「自動英字化」と「候補のみ」を選べ、推奨語彙の管理や TSV / JSON の入出力にも対応します。
 - **外部辞書（TSV ファイルの動的読み込み）：** 商品マスターや連絡先、製品型番、定型文などを外部の TSV ファイルから変換候補として利用できます。ファイルの更新を自動で反映するため、辞書を登録し直す必要はありません。複数の辞書を名前付きで管理でき、ファイルごとに完全一致または完全一致＋前方一致を選択できます。Git や業務システム、自作スクリプトによる TSV の管理・生成とも連携でき、為替・天気・ニュースなどの動的な情報も外部プログラム経由で候補にできます。[外部辞書の使い方](#外部辞書tsv-ファイルの動的読み込み)を参照してください。
 - **柔軟なローマ字入力とキー設定：** プリセットの保存・管理、ローマ字テーブルの検索・編集、曖昧な規則の途中表示、句読点・記号の単打確定、複数コマンドや待機ステップを組み合わせたキー割り当てに対応します。
+- **日本語ローマ字入力専用の論理配列（Windows / macOS）：** 普段お使いの QWERTY キーボードのまま、大西配列・大和配列・夏目配列・Colemak・US Dvorak などの論理配列を試せます。キーごとの文字の割り当ての編集や JSON の入出力にも対応し、英数入力やショートカットには影響しません。[論理配列の使い方](#論理配列windows--macos)を参照してください。
 - **日本語の変換品質と辞書の拡張：** 日常語彙・固有名詞・口語表現を補強し、文節分割や不自然な漢字化を抑制。日付・曜日の変換候補も拡張しています。
 - **ローカルファーストと OS 連携：** Zenz の推論はローカルで実行し、利用統計の送信機能を無効化。シークレット入力への配慮や、Windows Search などの入力欄での候補表示にも対応しています。
 
@@ -124,11 +126,14 @@ Windows の `universal` MSI は、製品全体が x64 / ARM64 の両方でネイ
 主な追加機能
 ---------------------------
 
+- ライブ変換中は文節を明示的に選択するまで文字種変換（標準キー設定の F6〜F10 など）を未確定文字列全体に適用。通常変換の文節単位の操作を維持し、Windows / macOS では変換済み文節の下線表示を改善
 - Windows / macOS の通常変換候補を右クリックして「先頭に固定」または「固定を解除」。固定した候補を即座に第1候補へ移動し、「固」マークを表示。読みごとの固定内容をローカルに保存し、再起動後も維持
+- Windows / macOS 版に打鍵音を追加。IME ON 時のみ再生し、30 種類の標準音源、最大 8 種類のユーザー音源、音量調整、ホバー試聴に対応。設定変更は「適用」または「OK」で反映
 - 曖昧なローマ字規則でも途中表示できるオプションを追加
 - ローマ字テーブル編集画面に、そのオプション用のチェックボックス UI を追加
 - カスタムローマ字テーブルの 1 規則あたりの出力を UTF-8 で 1024 bytes 未満まで扱えるように拡張。入力・次入力の上限は従来どおり 300 bytes 未満
 - ローマ字テーブルにプリセット機能を追加。プリセットの新規保存・上書き・管理、規則の検索・行全体の枠線強調に対応
+- 日本語ローマ字入力専用の論理配列を追加（Windows / macOS）。内蔵プリセットの選択、文字の割り当ての編集、お試し入力、カスタム配列の JSON 入出力に対応
 - 句読点・記号を単打で確定できるオプションを追加
 - 単打確定の対象を設定画面のチェックボックスで選択可能
 - 句読点変換と句読点・記号の単打確定は排他的に動作
@@ -348,6 +353,38 @@ macOS の Zenz 同梱構成では、Mozc から scorer へユーザーごとの 
 
 保存時には未完成の規則を行番号付きで警告し、保存を中止します。ファイル読み込み時も全行を検証してからテーブルを置き換えるため、形式に問題がある場合は編集中の規則を保持します。同じ入力キーに**異なる規則**がある場合、個人用プリセットの保存前に確認します。同一内容の重複は競合として警告しません。元のデータで規則の順序が意味を持つ可能性があるため、自動並べ替えは行いません。
 
+### 論理配列（Windows / macOS）
+
+普段お使いの QWERTY キーボードで、キーボード本体や OS の設定を変更することなく、新しい論理配列を気軽に試せます。
+
+プロパティのキー設定にある「論理配列（ローマ字）」から使用する配列を選択できます。初期設定は「変更しない」です。
+
+**内蔵プリセット**
+
+- 大西配列
+- 大和配列
+- 夏目配列
+- Colemak
+- US Dvorak
+
+「編集…」から論理配列の編集画面を開き、対象キーを選んで、割り当て可能な文字を入力するか文字パレットから選択できます。カスタム配列の JSON ファイルへの書き出し・読み込みにも対応しています。内蔵プリセットに切り替えても、保存済みのカスタム配列は保持されます。お試し入力では Shift なしの文字の割り当てを確認できます（実際の IME 変換は行いません）。
+
+論理配列はローマ字テーブルとは独立した機能です。論理配列で文字の割り当てを変更したうえで、既存のローマ字テーブルによる日本語入力を行います。
+
+**適用範囲と制限**
+
+論理配列は日本語ローマ字入力時のみ適用されます。かな入力・IME OFF・英数入力（Shift 一時英数を含む）・ショートカットは対象外です。
+
+内蔵プリセットは文字の割り当てのみを再現するものであり、Shift 記号や物理キーの配置、レイヤー、同時打鍵などは変更しません。
+
+キーボード本体や OS 側で既に配列を変更している場合は「変更しない」を選択してください。システム全体の配列変更や高度な配列機能には、プログラマブルキーボードや外部のリマッピングツールをおすすめします。
+
+**論理配列をもっと知る**
+
+- [新配列カタログ](https://shinhairetsu-catalog.pages.dev/)
+- [Keyflow Analyzer](https://keyflow.koyasi777.com/)
+- [keydist](https://keydist.tokiokashi.com/)
+
 ### 長いカスタムローマ字テーブル出力
 
 カスタムローマ字テーブルでは、1 規則あたりの出力を UTF-8 で 1024 bytes 未満まで扱えます。入力と次入力の上限は従来どおり 300 bytes 未満です。
@@ -489,8 +526,8 @@ Mozkey 自体が API に接続したり、入力した読みを外部サービ�
 - 初期状態では無効です。最大32ファイルを登録できます。完全一致候補はファイル一覧の上から順に追加し、前方一致候補は完全一致候補の後に登録された読みの UTF-8 バイト順で追加します。同じ読みと候補の組み合わせは重複排除され、同じ候補文字列を繰り返し追加しません。
 - ファイルはバックグラウンドで監視され、通常は約3秒以内に変更が検出されます。再構築した辞書は完成後に公開し、変換側は再構築中も公開済みの辞書を利用できます。変換時の辞書検索でファイルを読み込むことはなく、Mozkey は登録元の TSV を書き換えません。
 - 読み込みに失敗した場合（ファイルが一時的に消失した場合を含む）は、そのファイルの最後に正常に読み込んだ内容を保持します。登録解除または機能の無効化によって外部辞書の寄与を停止できます。
-- 通常の変換対象全体の読み（最大16文節）を照合します。入力途中の文節だけを対象とする検索や、中間一致・曖昧一致、語彙の形態素解析への追加、予測・サジェスト用の辞書ではありません。
-- 前方一致は3文字（Unicode コードポイント）以上で、前方一致を許可したファイルの登録語が対象です。1回の検索につき最大10候補、最大256件の候補参照を調べるため、10件未満になる場合もあります。完全一致候補の上限はこれとは別に64件です。
+- 通常の変換対象全体の読み（最大16文節）を照合します。ローマ字入力では、同じ変換対象に対応する解決前のASCII入力文字列も追加で照合します。例えば、TSVの読みを `abc` にすると、ひらがなモードで `abc` と入力して通常変換できます。大文字・小文字は区別します。読みの完全一致、解決前入力の完全一致、読みの前方一致、解決前入力の前方一致の順に候補を追加し、重複を除きます。入力途中の文節だけを対象とする検索や、中間一致・曖昧一致、語彙の形態素解析への追加、予測・サジェスト用の辞書ではありません。
+- 前方一致は3文字（Unicode コードポイント）以上で、前方一致を許可したファイルの登録語が対象です。両方の検索キーを合わせて最大10候補、最大256件の候補参照を調べるため、10件未満になる場合もあります。完全一致候補の上限は両方を合わせて別に64件です。
 - 設定画面の「状態」はファイルの存在・読み取り可否を示すもので、TSV の解析成功を保証するものではありません。
 - 通常の第1候補を維持します。新たに追加した外部辞書候補は学習・表記展開・候補の加工を抑制します。既存の通常候補と重複する場合は通常候補を保持します。
 - シークレットモード、パスワード入力欄、OS が通知するプライベート入力状態では外部辞書候補を追加しません。
@@ -514,7 +551,7 @@ Mozkey 自体が API に接続したり、入力した読みを外部サービ�
 
 管理画面では検索・並べ替え・複数行の削除に加え、UTF-8 の TSV（`input` / `preferred` / `mode` / `enabled` の4列）と JSON（`schema_version: 1`、`rules` 配列）のインポート・エクスポートが可能です。推奨語彙の自動更新では**未編集のシステム管理語だけ**を同期し、編集・削除した語やカスタム語は原則として保持します。自動更新は OFF にできます。管理画面での変更は、親の設定画面で **「適用」** を押して保存してください。
 
-入力側は小文字 ASCII の `a`～`z` のみ（2～64文字）、優先表記は空白なしの印字可能 ASCII（1～128文字）、登録件数は最大4,096件です。数字・ハイフン・記号を含む**打鍵列**、未登録語の推測判定、あらゆる日本語との衝突回避には対応していません。パスワード欄や対象外の入力モードでは適用されません。**新規・既存プロファイルのどちらも、有効フラグが未設定なら有効**になります。明示的に保存した ON / OFF は維持されます。
+入力側は小文字 ASCII の `a`～`z` のみ（2～64文字）、優先表記は印字可能 ASCII（1～128文字、内部の半角スペースは可、前後の空白は不可。例：`visualstudio` → `Visual Studio`）、登録件数は最大4,096件です。数字・ハイフン・記号を含む**打鍵列**、未登録語の推測判定、あらゆる日本語との衝突回避には対応していません。パスワード欄や対象外の入力モードでは適用されません。**新規・既存プロファイルのどちらも、有効フラグが未設定なら有効**になります。明示的に保存した ON / OFF は維持されます。
 
 ### 辞書コスト検索（Windows / macOS・読み取り専用）
 
@@ -532,6 +569,8 @@ Windows / macOS 版では、**Mozkey の設定画面 →「辞書」タブ → �
 ### ライブ変換
 
 ライブ変換を有効にすると、スペースキーを押さなくても、入力中の未確定文字列が自動で変換されます。
+
+Windows / macOS では、通常の Mozc ライブ変換結果の各文節を細い実線で表示し、入力を続けて次の変換結果を待つ間も、保持された Mozc の変換済み文節は細い実線を維持します。新たに入力された未変換部分と未確定ローマ字は従来の表示を維持します。通常変換では選択文節を強調し、Zenz 補正結果の表示も従来どおりです。文節境界や下線の描画は入力先のアプリに依存し、macOS の AppKit 系アプリなどでは文節間の隙間が表示されない場合があります。
 
 入力途中の不要な中間変換表示を抑えるため、この fork では文字入力後に短い設定可能なデバウンス時間を挟んでからライブ変換を実行します。`に`、`を`、`が` のような助詞として使われやすい入力を誤って漢字化しないように、デフォルトでは 1 文字だけの未確定文字列ではライブ変換を行いません。ライブ変換を開始する最小文字数は設定画面から変更できます。
 
@@ -898,6 +937,14 @@ Conversion + Ctrl Shift Space -> ForceZenzLiveCorrectionWithoutFeedback
 
 キー設定には「ライブ変換中」（`LiveConversion`）と「Zenz補正中」（`ZenzConversion`）があります。前者は Mozc のライブ変換中、後者は Zenz の補正結果が表示されている間に適用されます。
 
+#### ライブ変換中の文字種変換と文節選択
+
+ライブ変換で表示されている文字列に対して、明示的な文節選択を行う前に文字種変換（標準キー設定の F6〜F10 など）を実行すると、元の入力全体が対象になります。Esc で読みへ戻してから操作する必要はありません。ライブ変換から移行した Zenz 補正結果の表示中も同様です。通常変換へ移行した後は従来どおり選択文節が対象になります。
+
+横書きで標準の文節移動に対応するキー設定では、ライブ変換中の最初の Left は第1文節を、Right は第2文節（複数文節の場合）を選択して通常変換へ移行します。その後の文節移動は従来の動作を維持します。実際のキーはキー設定によって異なります。
+
+非常に長い入力などで全体の文字種変換が成立しない場合は、先頭文節だけを変換した状態にはせず、元の読みへ戻します。
+
 #### ライブ変換中のサジェストの選択・確定
 
 ライブ変換中は内部状態が `Conversion` でも、未選択のサジェストが画面に表示されていれば、その候補に対する明示的な `Suggestion` キー設定を一部の操作に限って優先します。標準の MS-IME 風キー設定では `Shift+Enter` で**表示中の先頭サジェスト**を確定し、標準の ATOK 風キー設定では `Down` で表示中のサジェスト候補へ移動できます。通常の `Enter` はライブ変換結果を確定し、`Space`・`Backspace` は従来の変換・編集操作を維持します。
@@ -1116,6 +1163,19 @@ Windows 版の IME 切り替えインジケータは、設定画面から「シ�
 
 入力位置がモニターの作業領域端付近にある場合は、インジケータが画面外にはみ出さないよう表示位置を自動調整します。外観設定の「リセット」はテーマとカスタム値を既定値へ戻しますが、インジケータの表示 ON/OFF 設定は変更しません。
 
+### 打鍵音（Windows / macOS）
+
+設定画面の「打鍵音（IME ON時のみ）」から、キー入力に合わせて再生する音を設定できます。メカニカルキーボード風の音など、30 種類の標準プリセットに加え、最大 8 種類のユーザー音源を登録できます。
+
+- 「打鍵音を有効にする」で ON / OFF を切り替えます。未設定の初期値は ON、プリセットは `Silent`（控えめな打鍵音）、音量は 25% です。`Silent` は無音ではありません。無音にするには OFF または音量 0% を選択してください。
+- プリセットの一覧で項目にマウスを合わせるか、「試聴」を押すと、編集中の設定で音を確認できます。
+- 音源は「音源を登録…」から追加し、「登録を削除」で削除できます。対応形式は非圧縮 16-bit PCM WAV、モノラル / ステレオ、44.1 / 48 kHz、5～250 ms、最大 128 KiB です。
+- プリセット、音量（0～100%）、有効 / 無効、音源の登録・削除は「適用」または「OK」で保存・反映されます。「キャンセル」は未適用の変更を破棄します。
+
+打鍵音は IME ON 時の対象となるキー入力でのみ再生され、IME OFF の直接入力や他の IME の使用中は再生されません。Windows では TSF の入力スコープ、macOS では Secure Event Input などの OS の情報に基づき、機密入力時の再生を抑制します。アプリケーションが適切な情報を提供しない場合など、すべての機密入力を識別できるわけではありません。Windows では入力スコープが取得できない入力欄などでも再生されない場合があります。
+
+音源処理と再生は入力処理から分離し、Windows では XAudio2、macOS では AVFoundation を利用します。グローバルキーボードフックや追加の常駐プロセスは使用しません。打鍵音は Windows x64 と Apple Silicon Mac で実機確認済みです。Windows ARM64、Intel Mac での実機検証は未実施で、Linux 版の打鍵音は未対応です。
+
 ### Windows TSF プライベート入力（`IS_PRIVATE`）
 
 Windows 版では、TSF input scope に `IS_PRIVATE` が含まれる入力を、Mozkey のシークレットモードとは別の private-input 状態として扱います。Chrome Incognito、Edge InPrivate、Firefox Private Browser など、この scope を通知する環境では、既存の Mozc 学習履歴や Zenz feedback を候補生成・ranking に利用でき、Zenz のローカル推論も継続しますが、その private input を起点とする新しい永続学習は保存しません。
@@ -1254,9 +1314,11 @@ Mozkey is not an official Google Japanese Input or google/mozc distribution.
 - **Vertical-writing UI on Windows and macOS:** Candidate, suggestion, infolist, and ruby layouts adapt to vertical text; supported keymaps can follow the visual navigation direction.
 - **Conversion-status indicator (Windows / macOS):** Displays Reading, Mozc, Zenz processing, or Zenz applied near the composition, with adjustable position, shape, and colors. The new macOS indicator has not yet been verified on native macOS hardware.
 - **Extensive appearance customization:** Configure colors (light/dark/system/custom), dimensions, rounded corners, opacity, and shadows per window. Windows additionally supports font/weight, preedit colors and underlines, and IME-indicator styling.
+- **Customizable typing sound (Windows / macOS):** Choose from 30 built-in sounds and up to 8 custom sounds for supported keystrokes while the IME is on, with sound previews, volume control, and an on/off setting.
 - **English spelling dictionary (no manual IME switching):** Enter or select spellings such as `GitHub` and `ChatGPT` while remaining in Japanese hiragana input, without manually switching to another IME or alphanumeric input mode. Registered rules either present the preferred ASCII spelling automatically or offer it only as a selectable candidate. Manage built-in presets and custom TSV/JSON rules.
 - **External dictionaries (automatic TSV reload):** Use product catalogs, contacts, product codes, and reusable text from external TSV files as conversion candidates. Changes are reflected automatically without re-importing the dictionary. Manage multiple named dictionaries, each with exact matching or exact plus prefix matching. Use TSV files maintained through Git, business systems, or custom scripts, including frequently updated information such as exchange rates, weather, and news. See [External dictionaries](#external-dictionaries-automatic-tsv-reload).
 - **Customizable romaji and shortcuts:** Save and manage romaji presets, search and edit romaji-table rules, display intermediate output for ambiguous rules, commit punctuation and symbols with a single key, and assign ordered key commands with delays.
+- **Logical layouts for Japanese romaji input (Windows / macOS):** Try Onishi, Yamato, Natsume, Colemak, or US Dvorak on your usual QWERTY keyboard. Edit character assignments or import and export layouts as JSON without affecting alphanumeric input or shortcuts. See [Logical layouts](#logical-layouts-windows--macos).
 - **Improved Japanese conversion and dictionaries:** Enhances everyday expressions and names, reduces unwanted segmentation and kanji conversion, and adds date and weekday suggestions.
 - **Local-first operation and OS integration:** Runs Zenz inference locally, disables inherited usage-statistics reporting, supports privacy-aware input behavior, and improves candidate display in Windows Search and other immersive TSF hosts.
 
@@ -1432,11 +1494,14 @@ Main branches
 Main features added in this fork
 --------------------------------
 
+- Applies script and width conversion (such as F6–F10 in the standard keymap) to the entire live preedit until explicit clause selection, preserves ordinary clause-level conversion, and improves live-converted clause presentation on Windows / macOS
 - Adds candidate pinning on Windows / macOS: right-click an ordinary conversion candidate to pin or unpin it, promote it immediately to the first position, show a `固` marker, and persist the preference per reading across restarts
+- Adds typing sounds on Windows / macOS for supported keystrokes while the IME is on, with 30 built-in presets, up to 8 custom sounds, volume control, and hover previews; settings take effect on Apply or OK
 - Adds an option to display ambiguous romaji rules before the input is fully disambiguated
 - Adds a checkbox UI for that option to the romaji table editor
 - Allows a custom romaji-table rule to produce output shorter than 1024 UTF-8 bytes while keeping the existing input and pending limits below 300 bytes
 - Adds romaji-table presets with options to create, overwrite, and manage presets, search rules, and highlight the current matching row with a full-row outline
+- Adds logical layouts for Japanese romaji input on Windows / macOS, including bundled presets, editable character assignments, trial input, and custom layout JSON import/export
 - Adds an option to directly commit punctuations and symbols with a single key press
 - Allows choosing direct-commit punctuations and symbols from the config dialog
 - Makes punctuation conversion and punctuation/symbol direct commit mutually exclusive
@@ -1614,6 +1679,38 @@ Incomplete rules are reported with their row numbers, and saving is aborted. Imp
 
 The sources and licenses of bundled presets are available under “Sources and Licenses” in the editor. Bundled data is stored in `src/gui/config_dialog/roman_table_presets/`. Simplified-AZIK and Shingetsu carry MIT license notices; the bundled Seoto materials include MIT and BSD-style license notices. See the `README.md` and license files in that directory for details.
 
+### Logical layouts (Windows / macOS)
+
+Try a new logical layout on your usual QWERTY keyboard without changing your keyboard hardware or OS settings.
+
+Choose a layout under “Logical layout (romaji)” in the key settings of the config dialog. The default is “Do not change”.
+
+**Bundled presets**
+
+- Onishi
+- Yamato
+- Natsume
+- Colemak
+- US Dvorak
+
+Open the layout editor with “Edit...”, select a key, and type an assignable character or choose one from the character palette. Custom layouts can be imported and exported as JSON. Switching to a bundled preset preserves the saved custom layout. Trial input checks unshifted character assignments without performing actual IME conversion.
+
+Logical layouts are independent of romaji tables. Mozkey applies the character mapping before processing Japanese input with the existing romaji table.
+
+**Scope and limitations**
+
+Logical layouts apply only to Japanese romaji input. Kana input, IME-off input, alphanumeric input (including temporary Shift mode), and shortcuts are unaffected.
+
+The bundled presets reproduce character assignments only; they do not change shifted symbols, physical key positions, layers, or simultaneous keystrokes.
+
+If you have already changed your keyboard layout in hardware or the OS, select “Do not change”. For system-wide remapping or advanced layout features, use a programmable keyboard or an external remapping tool.
+
+**Explore logical layouts**
+
+- [Shinhairetsu Catalog](https://shinhairetsu-catalog.pages.dev/)
+- [Keyflow Analyzer](https://keyflow.koyasi777.com/)
+- [keydist](https://keydist.tokiokashi.com/)
+
 ### Long custom romaji-table outputs
 
 A custom romaji-table rule can produce output shorter than 1024 UTF-8 bytes. The input and pending fields keep their existing limits below 300 bytes.
@@ -1755,8 +1852,8 @@ Old information may remain after a fetch or read failure, so the external progra
 - Disabled by default. Register up to 32 files. Exact candidates are added in file-list order, followed by prefix candidates in UTF-8 byte order of registered readings. Duplicate reading/candidate pairs are removed, and identical candidate strings are not inserted repeatedly.
 - Files are monitored in the background, normally detecting changes within about three seconds. Rebuilt dictionaries are published only when complete; conversion can continue using the published dictionary during rebuilding. Dictionary lookup performs no file I/O, and Mozkey does not modify the registered TSV files.
 - On a read failure, including temporary file disappearance, the last successfully loaded contents of that file are retained. Unregister the file or disable the feature to remove its contribution.
-- Matches against the entire normal conversion reading (up to 16 segments), not individual segments within the composition. This is not a substring-match, fuzzy-match, morphological, prediction, or suggestion dictionary.
-- Prefix matching requires at least three Unicode code points and applies only to registered readings in opted-in files. Each lookup returns up to ten prefix candidates and examines at most 256 candidate references, so fewer than ten may be returned. The separate exact-match limit is 64 candidates.
+- Matches against the entire normal conversion reading (up to 16 segments). In Roman input mode it also matches the unresolved ASCII input for that same full composition, so a TSV key of `abc` can be used by typing `abc` in hiragana mode and invoking normal conversion. Matching is case-sensitive. Reading exact matches precede raw exact matches, followed by reading prefix matches and raw prefix matches, with duplicates removed. This is not a substring-match, fuzzy-match, morphological, prediction, or suggestion dictionary.
+- Prefix matching requires at least three Unicode code points and applies only to registered readings in opted-in files. Both lookup keys share a limit of ten prefix candidates and 256 inspected candidate references, so fewer than ten may be returned. The separate combined exact-match limit is 64 candidates.
 - The status column indicates whether a file exists and is readable, not whether its TSV contents were parsed successfully.
 - Preserves the normal top candidate. Newly inserted external candidates are excluded from learning, variant expansion, and modification. Identical existing normal candidates are retained rather than duplicated.
 - External candidates are not added in incognito mode, password fields, or private-input contexts reported by the OS.
@@ -1780,7 +1877,7 @@ When `chatgpt` is configured as candidate-only, its trigger can leave a trailing
 
 The management dialog supports filtering, sorting, multirow deletion, UTF-8 TSV (`input`, `preferred`, `mode`, `enabled`), and JSON import/export (`schema_version: 1` with a `rules` array). Automatic catalog updates reconcile **untouched system-managed entries** while preserving edited, deleted, and custom entries; updates can be disabled. To persist changes, click **Apply** in the parent configuration dialog.
 
-Triggers are lowercase ASCII `a`–`z` only (2–64 characters); preferred spellings are printable ASCII without spaces (1–128 characters), with at most 4,096 rules. Trigger strings containing digits, hyphens, or punctuation are not supported. No automatic language inference or universal romaji-conflict prevention is claimed. Password fields and excluded input modes are not affected. For both new and existing profiles, the feature is **enabled by default when the feature flag is unset**. Explicitly saved ON/OFF choices are preserved.
+Triggers are lowercase ASCII `a`–`z` only (2–64 characters); preferred spellings are printable ASCII (1–128 characters, with internal ASCII spaces allowed but no leading or trailing spaces, e.g. `visualstudio` → `Visual Studio`), with at most 4,096 rules. Trigger strings containing digits, hyphens, or punctuation are not supported. No automatic language inference or universal romaji-conflict prevention is claimed. Password fields and excluded input modes are not affected. For both new and existing profiles, the feature is **enabled by default when the feature flag is unset**. Explicitly saved ON/OFF choices are preserved.
 
 ### Dictionary cost inspector (Windows / macOS, read-only)
 
@@ -1798,6 +1895,8 @@ The inspector GUI is available on Windows / macOS; an equivalent Linux interface
 ### Live conversion
 
 With live conversion enabled, Mozc automatically converts the current composition without committing it immediately.
+
+On Windows / macOS, ordinary Mozc live-converted clauses use thin solid underlines. Retained Mozc clauses keep their thin underlines while subsequent input awaits the next conversion result. New unconverted input and unresolved Roman input retain their existing presentation. Ordinary conversion highlights the selected clause, and Zenz correction keeps its existing presentation. Actual underline and clause-boundary rendering depends on the host application; for example, AppKit-based macOS applications may not show gaps between clauses.
 
 To reduce distracting intermediate conversions, this fork applies live conversion after a short configurable debounce delay instead of converting every character immediately. By default, single-character compositions are not live-converted, because they are often particles such as `に`, `を`, or `が`. The minimum number of characters required to start live conversion can be changed from the config dialog.
 
@@ -2433,6 +2532,14 @@ Note: Selected-text reconversion (`ReconvertSelectionOrInsertSpace`) is Windows-
 
 The keymap editor includes **Live converting** (`LiveConversion`) and **Zenz correction** (`ZenzConversion`). The first applies while Mozc live conversion is active; the second applies while a Zenz correction is displayed.
 
+#### Script and width conversion and clause selection during live conversion
+
+Before explicitly selecting a clause in a live-converted preedit, a transliteration command (such as F6–F10 in the standard keymap) applies to the entire original input. There is no need to press Esc to restore the reading first. This also applies when a Zenz correction originating from live conversion is displayed. After entering ordinary conversion, transliteration targets the selected clause as before.
+
+With standard clause-navigation bindings in horizontal writing, the first Left selects the first clause and the first Right selects the second clause (when multiple clauses exist), entering ordinary conversion. Subsequent clause navigation retains its existing behavior. Actual keys depend on the active keymap.
+
+If whole-preedit transliteration cannot be completed, for example because the input is very long, Mozkey restores the original reading rather than transliterating only the first clause.
+
 #### Selecting and committing visible suggestions during live conversion
 
 Even when the internal state is `Conversion`, an unfocused passive suggestion shown on screen can be the intended key-action target. In the built-in MS-IME-style keymap, `Shift+Enter` commits the **first visible suggestion**; in the built-in ATOK-style keymap, `Down` focuses the visible suggestion candidates. Ordinary `Enter` still commits the live-conversion result, while Space and Backspace retain their normal conversion/editing behavior.
@@ -2753,6 +2860,19 @@ When the input position is near an edge of the monitor work area, the indicator
 is automatically repositioned to stay on-screen. Reset restores the indicator
 theme and custom appearance values to their defaults without changing whether
 the indicator itself is enabled.
+
+### Typing sound (Windows / macOS)
+
+Use the **Typing sound (IME on only)** section of the config dialog to configure audio feedback for supported keystrokes. Choose from 30 built-in presets, including mechanical-keyboard-style sounds, or import up to 8 custom sounds.
+
+- Use **Enable typing sound** to turn playback on or off. When no preference has been saved, typing sound defaults to on, the `Silent` preset (a quiet but audible sound), and 25% volume. Disable typing sound or set the volume to 0% for silence.
+- Hover over a preset in the list or select **Preview** to hear the sound using the settings currently being edited.
+- Use **Import sound…** and **Remove sound** to manage custom sounds. Supported files are uncompressed 16-bit PCM WAV, mono/stereo, 44.1/48 kHz, 5–250 ms, up to 128 KiB.
+- Preset, volume (0–100%), enable/disable, and custom sound changes are saved and applied only when **Apply** or **OK** is selected. **Cancel** discards unapplied changes.
+
+Typing sound plays only for supported keystrokes while the IME is on; it does not play during direct input with the IME off or while another IME is selected. Playback is suppressed for sensitive input based on OS signals, including TSF input scopes on Windows and Secure Event Input on macOS. These signals cannot identify every sensitive input field. On Windows, playback may also be suppressed in fields whose input scope cannot be determined.
+
+Sound processing and playback are separated from input processing, using XAudio2 on Windows and AVFoundation on macOS. No global keyboard hook or additional resident process is used. Runtime behavior has been verified on Windows x64 and Apple Silicon Macs. Windows ARM64 and Intel Mac runtime validation has not been performed; typing sound is not implemented on Linux.
 
 ### Windows TSF private input (`IS_PRIVATE`)
 
