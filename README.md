@@ -36,10 +36,11 @@ upstream Mozc との追従性および既存インストールとの互換性を
 - **Zenz 補正結果の採用条件：** 厳密な読み保持と、Zenz が絵文字を意図せず追加・変更・削除することを抑制する設定を用意。自動ライブ補正と手動補正の両方に適用できます。
 - **選べる Zenz の表示タイミング：** 通常のライブ変換結果を先に表示する動作に加え、Zenz の応答を一定時間待ってから表示する方式も選択できます。
 - **学習と候補のコントロール：** Zenz の採用・却下フィードバック、保存済み結果の再利用、Mozc 変換履歴への学習を個別に設定。表示中の Zenz 補正は `Ctrl+Delete` で明示的にブロックでき、学習データの管理、通常候補の履歴削除・非表示、確定直後の取り消しにも対応します。
+- **変換候補の連続スクロール：** 固定ページ単位で候補一覧を切り替える従来方式を改め、選択位置に合わせて候補一覧を1行ずつ移動。多数の候補から目的の表記を探す際にも、現在位置を見失いにくく、直感的に候補を選択できます。
 - **候補を先頭に固定（Windows / macOS）：** 通常変換の候補を右クリックし、「先頭に固定」でその読みの第1候補へ昇格できます。固定状態は再起動後も保持され、「固」マークと「固定を解除」から管理できます。
 - **縦書きに対応した入力 UI（Windows / macOS）：** 候補・サジェスト・用例・ルビを縦書きに合わせて配置し、対応するキー設定では候補や文節の移動方向も調整します。
 - **変換状態インジケータ（Windows / macOS）：** 未確定文字の近くで「入力中・Mozc・Zenz処理中・Zenz適用済み」を表示し、配色・形状・位置を調整できます。
-- **幅広い外観カスタマイズ：** 候補・サジェスト・ルビの配色（ライト／ダーク／自動／カスタム）、サイズ、角丸、透明度、影を個別に設定。Windows ではフォント・文字の太さ・未確定文字の色や下線、IME インジケータも調整できます。
+- **幅広い外観カスタマイズ：** Windows / macOS で候補・サジェスト・ルビの配色（ライト／ダーク／自動／カスタム）、サイズ、角丸、透明度、影を個別に設定。26種類の配色プリセットやプレビュー、候補・サジェストごとの候補間隔と3種類の選択スタイルにも対応します。Windows ではフォント・文字の太さ・未確定文字の色や下線、IME インジケータも調整できます。
 - **カスタマイズできる打鍵音（Windows / macOS）：** IME ON 時の入力に、30 種類の標準音源と最大 8 種類のユーザー音源を利用できます。プリセットの試聴、音量調整、ON / OFF に対応します。
 - **英字表記辞書（IME 切り替え不要）：** 日本語入力（ひらがなモード）のまま、`GitHub` や `ChatGPT` などの英字表記を入力・選択できます。別の IME や半角英数モードへの手動切り替えは不要です。登録語ごとに「自動英字化」と「候補のみ」を選べ、推奨語彙の管理や TSV / JSON の入出力にも対応します。
 - **外部辞書（TSV ファイルの動的読み込み）：** 商品マスターや連絡先、製品型番、定型文などを外部の TSV ファイルから変換候補として利用できます。ファイルの更新を自動で反映するため、辞書を登録し直す必要はありません。複数の辞書を名前付きで管理でき、ファイルごとに完全一致または完全一致＋前方一致を選択できます。Git や業務システム、自作スクリプトによる TSV の管理・生成とも連携でき、為替・天気・ニュースなどの動的な情報も外部プログラム経由で候補にできます。[外部辞書の使い方](#外部辞書tsv-ファイルの動的読み込み)を参照してください。
@@ -127,6 +128,7 @@ Windows の `universal` MSI は、製品全体が x64 / ARM64 の両方でネイ
 ---------------------------
 
 - ライブ変換中は文節を明示的に選択するまで文字種変換（標準キー設定の F6〜F10 など）を未確定文字列全体に適用。通常変換の文節単位の操作を維持し、Windows / macOS では変換済み文節の下線表示を改善
+- 変換候補一覧を連続スクロール方式へ変更。選択位置が表示範囲の端を越えると候補一覧を1行ずつ移動し、末尾付近でも十分な候補数があれば表示行数を維持。明示的なページ移動、循環移動、数字・英字ショートカットにも対応し、Windows TSF のアプリケーション管理型候補 UI では固定ページに基づくショートカット選択を維持
 - Windows / macOS の通常変換候補を右クリックして「先頭に固定」または「固定を解除」。固定した候補を即座に第1候補へ移動し、「固」マークを表示。読みごとの固定内容をローカルに保存し、再起動後も維持
 - Windows / macOS 版に打鍵音を追加。IME ON 時のみ再生し、30 種類の標準音源、最大 8 種類のユーザー音源、音量調整、ホバー試聴に対応。設定変更は「適用」または「OK」で反映
 - 曖昧なローマ字規則でも途中表示できるオプションを追加
@@ -181,6 +183,7 @@ Windows の `universal` MSI は、製品全体が x64 / ARM64 の両方でネイ
 - Windows 版では、IME が無効状態（`×` 表示）でもタスクバーの入力モードアイコンを右クリックして、設定・辞書ツール・単語登録・バージョン情報・ヘルプにアクセス可能。入力モードの変更は無効状態の間は引き続き制限
 - Windows Search などの immersive TSF ホストでは、候補ウィンドウ・サジェストウィンドウ・ライブ変換中のルビをホストプロセス内の renderer 経路で表示し、前面表示とマウス操作を安定化。未選択のサジェストは mouse-down だけで通常変換へ移行せず、mouse-up で実際に押したサジェストを確定
 - Windows / macOS 版の候補ウィンドウ・サジェストウィンドウ・ライブ変換中のルビ表示について、ライト / ダーク / 自動（システムテーマに合わせる）/ カスタム配色、サイズ、角丸、透明度、影を設定画面から個別に調整可能。新規設定では3項目とも「自動」が既定
+- Windows / macOS 版の候補・サジェスト・用例ウィンドウの外観を刷新。候補・サジェストごとの間隔調整（-4 ～ +8）、3種類の選択スタイル、14色のカスタム配色、候補・サジェスト・ルビ用の26種類の配色プリセットとプレビューに対応。横書き・縦書きのスクロールバー、フッター、選択装飾の視認性を改善
 - Windows 版のルビ表示は、表示先モニターの DPI に合わせて位置・サイズを補正し、左右の余白、上下の余白、入力文字との距離を設定可能
 - サジェストウィンドウとルビ表示は、候補ウィンドウの配色に追従するか、個別のテーマ・カスタム配色を使うかを選択可能。「自動」は各ウィンドウがシステムテーマを直接参照し、「候補ウィンドウに追従」とは別の設定
 - Windows 版の候補ウィンドウ・用例ウィンドウ・ライブ変換中のルビ表示に使うフォントを設定画面から変更可能
@@ -195,6 +198,7 @@ Windows の `universal` MSI は、製品全体が x64 / ARM64 の両方でネイ
 - Windows 版で未確定文字の文字色・背景色・下線色を設定画面からカスタマイズ可能。「入力中の文字」「変換中の文節」「Zenz 補正中の文字」を個別に設定でき、「Zenz 補正中の文字」の下線は新規・未設定プロファイルで既定 ON、既定色は `#C4DC6C`
 - Windows 版のローマ字入力で、変換規則の途中にある末尾の未確定ローマ字だけを薄く表示する opt-in 機能を追加。既定は OFF で、薄さは 0～100%（既定 85%）の範囲で調整可能。100% は背景色と同じになり不可視
 - Windows 版の IME 切り替えインジケータは、設定画面から「システムテーマに合わせる / ダーク / ライト / カスタム」を選択可能。カスタムでは入力モード別の配色とサイズ・角丸・枠線・影を調整でき、画面端付近では表示位置を自動調整
+- Windows 版の入力モードインジケーターを入力箇所のフォーカス取得・復帰時や、入力作業の中断後にマウスで入力位置を指定したときにも表示。連続した入力操作中の再表示を抑え、マウス操作による表示はボタン解放後に行う（対応する入力通知が得られる場合）。設定画面から ON / OFF を選択可能
 - Windows TSF の `IS_PRIVATE` が指定された入力では、保存済みの Mozc 学習履歴と Zenz feedback を引き続き利用しながら、新しい永続学習を書き込まない。Mozkey のシークレットモードとは別に扱い、private input 中はタスクバーの入力モード表示と IME 切り替えインジケータに盾を表示。タスクバーの通常入力モード・private・無効表示は Windows のライト / ダークテーマへ追従
 - system dictionary 強化用の追加辞書生成パイプラインを追加
 - 日常語彙・実務語彙・外来語・英語綴り候補を小さな manual override 辞書として段階的に補強し、通常語彙は自然な第一候補、英語綴りは補助候補として扱う評価運用を追加
@@ -984,6 +988,24 @@ ZenzConversion + Ctrl Delete -> BlockVisibleZenzCorrection
 
 **CUSTOM キー設定：** `Conversion + Ctrl Delete -> DeleteSelectedCandidate` が既定どおり1行あり、`ZenzConversion` / `LiveConversion` に `Delete` を含む独自のキー割り当てがない場合だけ、専用の `ZenzConversion + Ctrl Delete` 行を自動追加します。既存の左右 Ctrl 指定などを上書きしないため、これらの条件に当てはまらない CUSTOM 設定では、必要に応じてキー設定エディタから `BlockVisibleZenzCorrection` を手動割り当てしてください。`RevertZenzToMozc` と同様に、このコマンドは**単独で**指定する必要があります。
 
+### 変換候補の連続スクロール
+
+従来の Mozc では、候補一覧が固定ページ単位で管理されており、ページ境界を越えると表示中の候補一覧全体が切り替わります。候補数が多い場合には、選択位置や前後の候補との関係を把握しにくくなることがありました。
+
+Mozkey では、選択候補と表示範囲（ビューポート）を独立して管理する連続スクロール方式を採用しています。
+
+- 次候補・前候補への移動で選択候補が表示範囲の端を越えると、候補一覧を1行ずつ移動
+- 候補一覧の末尾でも、十分な候補数があれば表示行数を維持
+- スクロールバーは候補一覧全体における現在の表示範囲を反映
+- 数字・英字ショートカットは現在表示されている候補行に対応
+- 明示的なページ移動と先頭・末尾間の循環移動も維持
+
+表示範囲の境界計算は O(1) で行い、通常の候補移動に追加の動的メモリ確保や IPC 往復通信を必要としません。アニメーションによる描画処理は追加せず、応答性と視覚的な連続性の両立を図っています。
+
+この変更は候補の表示・選択方法を改善するものであり、変換候補の順位付けや学習アルゴリズム自体を変更するものではありません。Windows TSF でアプリケーション自身が候補 UI を管理する場合は、互換性のため固定ページに基づくショートカット選択を維持します。
+
+**検証状況：** Windows の通常の候補表示は開発途中の実機検証で確認済みです。最終実装に対する Windows TSF のアプリケーション管理型候補 UI および macOS の実機検証、定量的な性能測定は未実施です。
+
 ### 候補を先頭に固定（Windows / macOS）
 
 通常変換中の候補を右クリックし、**「先頭に固定」**を選ぶと、その読みの第1候補として優先できます。固定した候補はその場で先頭へ移動し、候補の補助表示に **「固」** が付きます。固定済みの候補では右クリックメニューが **「固定を解除」** に切り替わります。解除直後はマークを更新し、通常の候補順位には次回の変換から戻ります。
@@ -1118,7 +1140,26 @@ Windows / macOS 版では、設定画面から候補ウィンドウ、サジェ�
 
 ライト / ダーク / カスタム配色を明示的に選択した場合は、システムテーマの変更には追従しません。サジェストウィンドウとルビ表示には「候補ウィンドウに追従」もあり、候補ウィンドウで解決された配色やカスタム配色を引き継ぎます。「自動」と「候補ウィンドウに追従」は別の設定です。
 
-カスタム配色では、候補ウィンドウとサジェストウィンドウについて、背景、文字、選択背景、選択枠、枠線、ショートカット、説明、フッター、スクロールバーなどの色を調整できます。ルビ表示については、背景、文字、枠線の色を調整できます。
+カスタム配色では、候補ウィンドウとサジェストウィンドウの背景、文字、選択背景、選択境界の基本色、枠線、ショートカット文字・背景、説明、フッター文字・背景・境界、スクロールバー背景・つまみ、選択装飾色の14色を個別に調整できます。ルビ表示は背景、文字、枠線の3色を調整できます。
+
+**候補の表示スタイルと配色プリセット**
+
+候補・サジェスト・用例の表示を刷新し、角丸の選択背景、文字と補助情報の余白、フッター、スクロールバーを見やすく整えました。横書き・縦書きの両方に対応し、スクロールバーは横書きでは上から下へ、縦書きでは右から左へ候補の進行位置を示します。
+
+設定画面では、候補ウィンドウ、サジェストウィンドウ、ルビウィンドウをタブごとに編集でき、プレビューを見ながら各設定を調整できます。候補とサジェストについては、次の設定を独立して指定できます。
+
+| 設定 | 内容 |
+| --- | --- |
+| 候補間隔（0＝標準） | 標準の余白から片側 -4 ～ +8 の範囲で調整。横書きでは上下、縦書きでは左右の余白に適用。Windows は DIP、macOS は pt 単位 |
+| 背景＋アクセント（既定） | 選択背景に細いアクセントを添えて、選択中の候補を示す |
+| 背景のみ | 選択背景だけで表示 |
+| 背景＋枠線 | 選択背景を枠線で囲んで表示 |
+
+カスタム配色では、選択スタイルに応じて「アクセントの色」または「選択枠の色」を調整できます。これはウィンドウ自体の枠線とは別の設定です。「背景のみ」の場合は選択装飾色の編集が無効になります。装飾やスクロールバーなどの一部の色は、視認性を保つため描画時にコントラストを補正します。
+
+配色プリセットは、標準・墨色・石板・海色・藍色・藤色・桜色・紅色・琥珀・セピア・抹茶・深緑・青緑の13系統をライト / ダークで用意した計26種類です。候補・サジェスト・ルビごとに選択でき、プリセットを読み込むとカスタム配色へ切り替わります。色がプリセットと一致している間はその名前を表示し、異なる色に編集すると「カスタム」、元の色に戻すと対応するプリセット名を表示します。プリセットは配色だけを変更し、表示サイズ・候補間隔・角丸・選択スタイルなどは変更しません。
+
+新規・未設定時の角丸の既定値は、候補13、サジェスト9、ルビ16です。Windows 版のルビの左右・上下余白の既定値はそれぞれ14、4です。明示的に保存された設定値は維持されます。
 
 各ウィンドウの表示サイズ、角丸、透明度、影の広がり、濃さ、方向、距離も設定できます。影の方向は画面座標基準の角度で指定し、0° は右、45° は右下、90° は下を表します。影の距離を 0 にすると、全方向に均等な影になります。変換候補・用例などの候補系表示には候補ウィンドウ設定を使い、予測・サジェスト系表示にはサジェストウィンドウ設定を使います。
 
@@ -1159,20 +1200,31 @@ Windows 版のルビ表示では、左右の余白、上下の余白、入力文
 
 候補を明示的に選択・移動している間はインジケータを隠します。ただし、候補をまだ選択していない受動的なライブ変換サジェストの表示だけでは隠しません。未確定文字、ルビ、候補ウィンドウとの重なりを避け、指定した固定位置に安全に配置できない場合は、別方向へ無理に移動せず非表示にします。
 
+### 入力モードインジケーター（Windows）
+
 Windows 版の IME 切り替えインジケータは、設定画面から「システムテーマに合わせる / ダーク / ライト / カスタム」を選択できます。「システムテーマに合わせる」では Windows のライト / ダークテーマに追従し、「ダーク」「ライト」を明示した場合は Windows のテーマ変更に追従せず、その配色を維持します。「カスタム」では英数字・ひらがな・カタカナの背景色・枠線色・文字色・影色に加え、幅・高さ・角丸・文字サイズ・枠線幅・影のぼかし・濃さ・位置を調整できます。
 
 入力位置がモニターの作業領域端付近にある場合は、インジケータが画面外にはみ出さないよう表示位置を自動調整します。外観設定の「リセット」はテーマとカスタム値を既定値へ戻しますが、インジケータの表示 ON/OFF 設定は変更しません。
+
+設定画面の「入力外観」→「入力モードインジケーター」から、表示のタイミングを変更できます。
+
+- **カーソル周辺に入力モードを表示する：** 入力モードを切り替えたときに、カーソル付近に現在の入力モードを表示します。OFF にすると、カーソル周辺の入力モード表示自体が無効になります。
+- **入力箇所がアクティブになったときにも表示する：** 上の項目が ON の場合に、入力欄に移動したときや戻ったとき、入力作業をしばらく中断してからマウスで入力位置を指定したときにも表示します。既定で ON になっており、この項目だけを OFF にすると従来の入力モード切り替え時の表示に戻ります。
+
+連続したキー入力や矢印キーによるカーソル移動、スクロールだけの操作では、入力作業の再開を知らせる表示は行いません。マウス操作による表示はボタンを離した後に行います。
+
+アプリケーションから必要な入力通知や有効な表示位置が得られない場合は、インジケーターが表示されないことがあります。
 
 ### 打鍵音（Windows / macOS）
 
 設定画面の「打鍵音（IME ON時のみ）」から、キー入力に合わせて再生する音を設定できます。メカニカルキーボード風の音など、30 種類の標準プリセットに加え、最大 8 種類のユーザー音源を登録できます。
 
-- 「打鍵音を有効にする」で ON / OFF を切り替えます。未設定の初期値は ON、プリセットは `Silent`（控えめな打鍵音）、音量は 25% です。`Silent` は無音ではありません。無音にするには OFF または音量 0% を選択してください。
+- 「打鍵音を有効にする」で ON / OFF を切り替えます。未設定の初期値は OFF、プリセットは `Silent`（控えめな打鍵音）、音量は 25% です。`Silent` は無音ではありません。無音にするには OFF または音量 0% を選択してください。
 - プリセットの一覧で項目にマウスを合わせるか、「試聴」を押すと、編集中の設定で音を確認できます。
 - 音源は「音源を登録…」から追加し、「登録を削除」で削除できます。対応形式は非圧縮 16-bit PCM WAV、モノラル / ステレオ、44.1 / 48 kHz、5～250 ms、最大 128 KiB です。
 - プリセット、音量（0～100%）、有効 / 無効、音源の登録・削除は「適用」または「OK」で保存・反映されます。「キャンセル」は未適用の変更を破棄します。
 
-打鍵音は IME ON 時の対象となるキー入力でのみ再生され、IME OFF の直接入力や他の IME の使用中は再生されません。Windows では TSF の入力スコープ、macOS では Secure Event Input などの OS の情報に基づき、機密入力時の再生を抑制します。アプリケーションが適切な情報を提供しない場合など、すべての機密入力を識別できるわけではありません。Windows では入力スコープが取得できない入力欄などでも再生されない場合があります。
+打鍵音は IME ON 時の対象となるキー入力でのみ再生され、IME OFF の直接入力や他の IME の使用中は再生されません。Windows では TSF の入力スコープ、macOS では Secure Event Input などの OS の情報に基づき、機密入力時の再生を抑制します。アプリケーションが適切な情報を提供しない場合など、すべての機密入力を識別できるわけではありません。Windows では入力スコープや周辺文脈が取得できない場合でも、他の再生条件を満たせば打鍵音を再生します。そのため、識別できない機密入力欄でも音が鳴る可能性があります。打鍵回数や入力タイミングの音による漏洩が気になる場合は、打鍵音を OFF にしてください。
 
 音源処理と再生は入力処理から分離し、Windows では XAudio2、macOS では AVFoundation を利用します。グローバルキーボードフックや追加の常駐プロセスは使用しません。打鍵音は Windows x64 と Apple Silicon Mac で実機確認済みです。Windows ARM64、Intel Mac での実機検証は未実施で、Linux 版の打鍵音は未対応です。
 
@@ -1296,6 +1348,12 @@ daily local 辞書は主に以下を元に生成できます。
 - [macOS オフライン監査仕様](docs/security/macos_offline_audit.md)
 - [Linux ビルド手順](docs/build_mozc_for_linux.md)
 
+### ライセンス
+
+Mozkey の独自コードおよび改変部分は、別途明記されている場合を除き、upstream Mozc と同じ [BSD-3-Clause](LICENSE) ライセンスの下で提供されます。ライセンスの条件に従い、商用・非商用を問わず、使用、改変、再配布が可能です。
+
+Mozc および第三者のソフトウェア、辞書データ、モデル、その他の素材に関する既存の著作権表記・ライセンスは引き続き適用されます。詳細は [LICENSE](LICENSE) および [Third-party notices](THIRD_PARTY_NOTICES.md) を参照してください。
+
 # English
 
 Mozkey is an unofficial fork of [google/mozc](https://github.com/google/mozc). It preserves the standard Mozc conversion engine while adding delayed live conversion, context-aware correction with local Zenz inference, vertical-writing support, extensive appearance customization, and flexible input and learning controls.
@@ -1310,10 +1368,11 @@ Mozkey is not an official Google Japanese Input or google/mozc distribution.
 - **Zenz correction acceptance criteria:** Optional strict reading preservation and default-on protection against Zenz adding, replacing, or removing emoji. These checks apply to both automatic live correction and explicit manual correction.
 - **Optional deferred presentation:** Choose whether to display Mozc live conversion immediately or briefly wait for Zenz before showing a result.
 - **Controllable learning and candidates:** Configure Zenz accept/reject recording, feedback reuse, and Mozc-history learning independently; use `Ctrl+Delete` to explicitly block a visible Zenz correction, manage feedback, hide ordinary candidates, and undo recent commits.
+- **Continuous candidate scrolling:** Replaces fixed-page candidate display with a sliding viewport that moves one row at a time as the selection crosses its edge, making it easier to keep track of nearby candidates and find the intended spelling.
 - **Pin conversion candidates to the top (Windows / macOS):** Right-click an ordinary conversion candidate and choose `先頭に固定` (Pin to top). The pinned candidate takes the first position and remains pinned across restarts; the `固` marker and `固定を解除` (Unpin) command make it easy to manage.
 - **Vertical-writing UI on Windows and macOS:** Candidate, suggestion, infolist, and ruby layouts adapt to vertical text; supported keymaps can follow the visual navigation direction.
 - **Conversion-status indicator (Windows / macOS):** Displays Reading, Mozc, Zenz processing, or Zenz applied near the composition, with adjustable position, shape, and colors. The new macOS indicator has not yet been verified on native macOS hardware.
-- **Extensive appearance customization:** Configure colors (light/dark/system/custom), dimensions, rounded corners, opacity, and shadows per window. Windows additionally supports font/weight, preedit colors and underlines, and IME-indicator styling.
+- **Extensive appearance customization:** On Windows and macOS, configure colors (light/dark/system/custom), dimensions, rounded corners, opacity, and shadows per window, with 26 color presets, live previews, and independent candidate/suggestion spacing and three selection styles. Windows additionally supports font/weight, preedit colors and underlines, and IME-indicator styling.
 - **Customizable typing sound (Windows / macOS):** Choose from 30 built-in sounds and up to 8 custom sounds for supported keystrokes while the IME is on, with sound previews, volume control, and an on/off setting.
 - **English spelling dictionary (no manual IME switching):** Enter or select spellings such as `GitHub` and `ChatGPT` while remaining in Japanese hiragana input, without manually switching to another IME or alphanumeric input mode. Registered rules either present the preferred ASCII spelling automatically or offer it only as a selectable candidate. Manage built-in presets and custom TSV/JSON rules.
 - **External dictionaries (automatic TSV reload):** Use product catalogs, contacts, product codes, and reusable text from external TSV files as conversion candidates. Changes are reflected automatically without re-importing the dictionary. Manage multiple named dictionaries, each with exact matching or exact plus prefix matching. Use TSV files maintained through Git, business systems, or custom scripts, including frequently updated information such as exchange rates, weather, and news. See [External dictionaries](#external-dictionaries-automatic-tsv-reload).
@@ -1495,6 +1554,7 @@ Main features added in this fork
 --------------------------------
 
 - Applies script and width conversion (such as F6–F10 in the standard keymap) to the entire live preedit until explicit clause selection, preserves ordinary clause-level conversion, and improves live-converted clause presentation on Windows / macOS
+- Replaces fixed-page candidate display with continuous scrolling, moving one row at a time during sequential navigation and keeping the viewport full near the end when enough candidates exist. Preserves explicit page navigation, wraparound, numeric and alphabetic shortcuts, and fixed-page shortcut mapping for application-owned Windows TSF candidate UIs
 - Adds candidate pinning on Windows / macOS: right-click an ordinary conversion candidate to pin or unpin it, promote it immediately to the first position, show a `固` marker, and persist the preference per reading across restarts
 - Adds typing sounds on Windows / macOS for supported keystrokes while the IME is on, with 30 built-in presets, up to 8 custom sounds, volume control, and hover previews; settings take effect on Apply or OK
 - Adds an option to display ambiguous romaji rules before the input is fully disambiguated
@@ -1548,6 +1608,7 @@ Main features added in this fork
 - On Windows, allows accessing settings, the dictionary tool, word registration, version information, and help through the taskbar input-mode context menu even when the IME is disabled (`×`); input-mode changes remain unavailable while the IME is disabled
 - Supports candidate, suggestion, and live-conversion ruby rendering in immersive TSF hosts such as Windows Search through an in-process renderer path, keeping the UI above the host presentation layer and preserving correct mouse selection; an unfocused passive suggestion does not enter normal conversion on mouse-down, and mouse-up commits the suggestion that was actually clicked
 - Allows configuring light/dark/auto (follow system theme)/custom color themes, size, corner radius, opacity, and shadow separately for the candidate window, suggestion window, and live-conversion ruby display on Windows and macOS; new configurations default all three theme selectors to Auto
+- Refines candidate, suggestion, and infolist appearance on Windows and macOS, with independent candidate/suggestion spacing adjustment (-4 to +8), three selection styles, 14 custom colors for each candidate/suggestion palette, 26 color presets and previews for candidate/suggestion/ruby windows, and improved horizontal/vertical scrollbars, footers, and selection decorations
 - Makes the Windows ruby display use target-monitor DPI-aware positioning and scaling, and allows configuring its horizontal padding, vertical padding, and distance from the input text
 - Allows the suggestion window and ruby display to either follow the candidate window color theme or use their own theme/custom colors; Auto follows the OS system theme directly and is distinct from Follow Candidate
 - Allows changing the font used for the Windows candidate window, infolist window, and live-conversion ruby display from the config dialog
@@ -1562,6 +1623,7 @@ Main features added in this fork
 - Allows customizing Windows preedit text color, background color, and underline color from the config dialog for input text, converting segments, and "Text being corrected by Zenz" separately; the underline for Zenz-corrected text defaults to enabled with `#C4DC6C` for new or otherwise unset profiles
 - Adds an opt-in Windows feature for Roman input that dims only the unresolved trailing romaji still forming an incomplete conversion-rule prefix; it defaults to OFF and the dimness can be adjusted from 0% to 100% (default 85%); 100% matches the background and becomes invisible
 - Allows choosing System theme, Dark, Light, or Custom for the Windows IME mode indicator, including per-mode colors and geometry/shadow customization, with automatic screen-edge repositioning
+- On Windows, also shows the input mode indicator when a text field gains or regains focus or when a mouse operation selects an input position after a pause in editing, when the necessary input notifications are available. Suppresses repeated displays during continuous editing and defers mouse-triggered displays until release; can be enabled or disabled in the config dialog
 - On Windows TSF input marked with `IS_PRIVATE`, keeps existing Mozc learning history and Zenz feedback available for reading while suppressing new persistent learning. This is separate from Mozkey Secret / Incognito mode; private input is marked with a shield in the taskbar input-mode icon and IME mode indicator, while normal/private/disabled taskbar mode glyphs follow the Windows light/dark system theme
 - Adds an enhanced system dictionary generation pipeline
 - Adds a small tracked manual override dictionary for daily vocabulary, practical vocabulary, loanwords, and secondary English spelling candidates, with regression checks that keep Japanese candidates first
@@ -2579,6 +2641,24 @@ The block applies to a **full reading, coarse context class, and correction valu
 
 **CUSTOM keymaps:** Mozkey adds the dedicated Zenz `Ctrl Delete` rule automatically only if there is exactly one `Conversion + Ctrl Delete -> DeleteSelectedCandidate` row and no existing `Delete`-containing assignment in `ZenzConversion` or `LiveConversion`. Otherwise, existing custom bindings are preserved; assign `BlockVisibleZenzCorrection` explicitly in the keymap editor if desired. Like `RevertZenzToMozc`, it must be configured as a **standalone command**, not inside a multi-command sequence.
 
+### Continuous candidate scrolling
+
+Upstream Mozc traditionally organizes its candidate display into fixed pages. Crossing a page boundary replaces the entire visible list, which can make it difficult to track the selected candidate and its neighbors in a long list.
+
+Mozkey uses a continuous sliding viewport, managing the focused candidate independently of the visible range.
+
+- Moves the viewport one row at a time when sequential next/previous navigation crosses its edge.
+- Keeps the viewport full near the end of the list whenever enough candidates exist.
+- Reflects the visible range within the full candidate list in the scrollbar.
+- Maps numeric and alphabetic shortcuts to the currently displayed candidate rows.
+- Preserves explicit page navigation and wraparound between the first and last candidates.
+
+Viewport boundary calculation is O(1), without additional dynamic allocation for normal candidate navigation or additional IPC round trips. No animation-related rendering work is introduced, preserving responsiveness while improving visual continuity.
+
+This change affects candidate display and selection rather than candidate ranking or learning algorithms. Application-owned Windows TSF candidate UIs retain fixed-page shortcut mapping for compatibility.
+
+**Validation status:** Ordinary candidate display was manually verified on Windows during development. Runtime verification of the final implementation in application-owned Windows TSF candidate UIs and on macOS, as well as quantitative performance measurements, remains outstanding.
+
 ### Pin a conversion candidate to the top (Windows / macOS)
 
 Right-click a candidate during ordinary conversion and select **`先頭に固定` (Pin to top)** to prioritize it as the first candidate for that reading. The candidate moves to the first position immediately and displays a **`固`** marker in the candidate's auxiliary area. For a pinned candidate, the menu changes to **`固定を解除` (Unpin)**. Unpinning updates the marker immediately; the ordinary ranking is restored on the next conversion.
@@ -2741,10 +2821,47 @@ changes. The suggestion window and ruby display can also use Follow Candidate,
 which inherits the candidate window's resolved or custom appearance. Auto and
 Follow Candidate are separate settings.
 
-Custom colors can be configured for the candidate and suggestion windows,
-including the background, text, selected background, selected border, border,
-shortcut, description, footer, and scrollbar colors. For the ruby display, the
-background, text, and border colors can be customized.
+The candidate and suggestion windows each support 14 custom colors: background,
+text, selected background, selection base color, window border, shortcut text
+and background, description, footer text/background/border, scrollbar background
+and thumb, and selection decoration color. The ruby display supports three
+custom colors: background, text, and border.
+
+**Candidate presentation and color presets**
+
+The candidate, suggestion, and infolist displays have refined rounded selection
+backgrounds, text and auxiliary-information spacing, footers, and scrollbars.
+Both horizontal and vertical writing are supported. Scrollbars indicate progress
+from top to bottom in horizontal writing and right to left in vertical writing.
+
+The config dialog provides separate Candidate window, Suggestion window, and
+Ruby window tabs with live previews. Candidate and suggestion presentation
+settings can be configured independently:
+
+| Setting | Description |
+| --- | --- |
+| Spacing adjustment (0 = standard) | Adjust padding on each side from -4 to +8 relative to standard spacing: top/bottom for horizontal writing, left/right for vertical writing. Units are DIP on Windows and pt on macOS |
+| Background + accent (default) | Marks the selected candidate with a slim accent and selection background |
+| Background only | Uses only the selection background |
+| Background + outline | Draws an outline around the selection background |
+
+In Custom mode, the accent or selection outline color can be edited separately
+from the window border. The decoration color control is disabled in Background
+only mode. Some colors, including selection decorations and scrollbars, are
+adjusted for contrast at render time to improve visibility.
+
+The 26 color presets consist of light and dark versions of 13 palettes:
+Standard, Graphite, Slate, Ocean, Indigo, Lavender, Sakura, Rose, Amber, Sepia,
+Matcha, Forest, and Teal. Each of the candidate, suggestion, and ruby windows
+can load a preset, which switches its color theme to Custom. The preset name is
+shown when the colors match; editing a color away from a preset shows Custom
+colors, and restoring matching colors restores the corresponding preset name.
+Loading a preset changes only the palette, not the display size, spacing,
+corner radius, or selection style.
+
+For new or unset settings, default corner radii are 13 for candidates, 9 for
+suggestions, and 16 for ruby. On Windows, default horizontal and vertical ruby
+padding values are 14 and 4, respectively. Explicitly saved values are preserved.
 
 The display size, corner radius, opacity, and shadow spread, opacity, angle,
 and distance can also be configured for each window. The shadow angle uses
@@ -2850,6 +2967,8 @@ been exercised with real IME input. **The new indicator has not yet received
 native macOS build or runtime verification**; the shared placement logic and
 source-level integration do not constitute a macOS release validation.
 
+### Input mode indicator (Windows)
+
 On Windows, the IME mode indicator can use System theme, Dark, Light, or
 Custom. System theme follows the Windows light/dark appearance; explicit Dark
 or Light keeps that appearance even when the Windows theme changes. Custom
@@ -2861,16 +2980,35 @@ is automatically repositioned to stay on-screen. Reset restores the indicator
 theme and custom appearance values to their defaults without changing whether
 the indicator itself is enabled.
 
+In **Input Appearance → Input mode indicator**, you can choose when the
+indicator appears:
+
+- **Show input mode indicator near the cursor:** Shows the current input mode
+  near the cursor when you switch input modes. Turn this off to disable the
+  indicator near the cursor entirely.
+- **Also show when a text field gains focus:** When the first option is on,
+  also shows the current mode when you enter or return to a text field, or
+  select an input position with the mouse after a pause in editing. This
+  option defaults to ON. Turning off only this option restores the ordinary
+  mode-change display behavior.
+
+Continuous typing, arrow-key caret movement, and scrolling alone do not
+trigger the additional display for resuming input. Mouse-triggered displays
+are deferred until button release.
+
+The indicator may not appear when an application does not provide the
+required input notifications or usable display geometry.
+
 ### Typing sound (Windows / macOS)
 
 Use the **Typing sound (IME on only)** section of the config dialog to configure audio feedback for supported keystrokes. Choose from 30 built-in presets, including mechanical-keyboard-style sounds, or import up to 8 custom sounds.
 
-- Use **Enable typing sound** to turn playback on or off. When no preference has been saved, typing sound defaults to on, the `Silent` preset (a quiet but audible sound), and 25% volume. Disable typing sound or set the volume to 0% for silence.
+- Use **Enable typing sound** to turn playback on or off. When no preference has been saved, typing sound defaults to off, the `Silent` preset (a quiet but audible sound), and 25% volume. Disable typing sound or set the volume to 0% for silence.
 - Hover over a preset in the list or select **Preview** to hear the sound using the settings currently being edited.
 - Use **Import sound…** and **Remove sound** to manage custom sounds. Supported files are uncompressed 16-bit PCM WAV, mono/stereo, 44.1/48 kHz, 5–250 ms, up to 128 KiB.
 - Preset, volume (0–100%), enable/disable, and custom sound changes are saved and applied only when **Apply** or **OK** is selected. **Cancel** discards unapplied changes.
 
-Typing sound plays only for supported keystrokes while the IME is on; it does not play during direct input with the IME off or while another IME is selected. Playback is suppressed for sensitive input based on OS signals, including TSF input scopes on Windows and Secure Event Input on macOS. These signals cannot identify every sensitive input field. On Windows, playback may also be suppressed in fields whose input scope cannot be determined.
+Typing sound plays only for supported keystrokes while the IME is on; it does not play during direct input with the IME off or while another IME is selected. Playback is suppressed for sensitive input based on OS signals, including TSF input scopes on Windows and Secure Event Input on macOS. These signals cannot identify every sensitive input field. On Windows, missing input scopes or surrounding text do not by themselves suppress typing sound if the other playback conditions are met. Sound may therefore play in unrecognized sensitive fields. Disable typing sound if audible disclosure of keystroke count or timing is a concern.
 
 Sound processing and playback are separated from input processing, using XAudio2 on Windows and AVFoundation on macOS. No global keyboard hook or additional resident process is used. Runtime behavior has been verified on Windows x64 and Apple Silicon Macs. Windows ARM64 and Intel Mac runtime validation has not been performed; typing sound is not implemented on Linux.
 
@@ -3017,5 +3155,9 @@ For source builds, Zenz runtime packaging, and installer validation, consult:
 - [Linux build instructions](docs/build_mozc_for_linux.md)
 
 ### Upstream and licensing
+
+Unless otherwise indicated, Mozkey's original code and modifications are licensed under the [BSD-3-Clause](LICENSE) license, consistent with upstream Mozc. Use, modification and redistribution, including commercial use, are permitted subject to the license terms.
+
+Existing copyright notices and licenses for Mozc and third-party software, dictionary data, models and other materials continue to apply. See [LICENSE](LICENSE) and [Third-party notices](THIRD_PARTY_NOTICES.md) for details.
 
 Mozkey is based on [Mozc](https://github.com/google/mozc). For the original upstream README and upstream release policy, see [google/mozc](https://github.com/google/mozc). License and attribution information is preserved in [LICENSE](LICENSE), [AUTHORS](AUTHORS), [CONTRIBUTORS](CONTRIBUTORS), and [Third-party notices](THIRD_PARTY_NOTICES.md).
